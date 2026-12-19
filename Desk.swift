@@ -75,6 +75,13 @@ class Model:ObservableObject {
 extension View {
  func panel()->some View {self.padding(18).background(.white.opacity(0.046),in:RoundedRectangle(cornerRadius:17)).overlay(RoundedRectangle(cornerRadius:17).stroke(.white.opacity(0.075)))}
 }
+struct BrandIcon:View {
+ let size:CGFloat
+ var body:some View {
+ Image(nsImage:NSImage(named:"Desk") ?? NSApplication.shared.applicationIconImage)
+ .resizable().interpolation(.high).scaledToFit().frame(width:size,height:size)
+ }
+}
 struct Desk:View {
  @StateObject var m=Model()
  var used:Double {m.total>0 ? 1-m.free/m.total:0}
@@ -85,7 +92,7 @@ struct Desk:View {
  }
  var sidebar:some View {
  VStack(alignment:.leading,spacing:5){
- HStack{Image(systemName:"square.3.layers.3d").foregroundStyle(mint).font(.title);Text("Mole Desk").font(.title2.bold())}.padding(.bottom,23).padding(.leading,10)
+ HStack{BrandIcon(size:38);Text("Mole Desk").font(.title2.bold())}.padding(.bottom,23).padding(.leading,10)
  ForEach(0..<names.count,id:\.self){i in
  if [1,6].contains(i){Text(i==1 ? "MAINTENANCE":"INSIGHTS").font(.caption.bold()).tracking(1.4).foregroundStyle(.secondary).padding(.top,19).padding(.leading,12).padding(.bottom,5)}
  Button{m.page=i}label:{
@@ -153,8 +160,15 @@ struct Desk:View {
  Button("Continue in Terminal ↗"){m.confirm=true}.disabled(m.busy)
  }
  Text("Preview uses --dry-run. Continuing starts a fresh run that can change your Mac.").foregroundStyle(.secondary)
+ if m.scan != m.page || m.report.isEmpty {
+ VStack(spacing:10){
+ BrandIcon(size:92)
+ Text(m.busy && m.scan==m.page ? "Scanning for "+names[m.page].lowercased()+"…":"Preview "+names[m.page].lowercased()).font(.title3.bold())
+ Text(m.busy && m.scan==m.page ? "Your report will appear here when the scan finishes.":"Run a preview to review potential changes.").foregroundStyle(.secondary)
+ }.padding(.vertical,38).frame(maxWidth:.infinity).panel()
+ }
  if m.scan==m.page && !m.report.isEmpty {
- HStack{Text("Preview report").font(.headline);Spacer();Button("Copy report"){NSPasteboard.general.clearContents();NSPasteboard.general.setString(m.report,forType:.string)}}
+ HStack{BrandIcon(size:32);Text("Preview report").font(.headline);Spacer();Button("Copy report"){NSPasteboard.general.clearContents();NSPasteboard.general.setString(m.report,forType:.string)}}
  Text(m.report).font(.body.monospaced()).textSelection(.enabled).frame(maxWidth:.infinity,alignment:.leading).panel()
  }
  } else {

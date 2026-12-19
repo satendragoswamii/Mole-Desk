@@ -11,8 +11,9 @@ cat > "$d/Info.plist" <<'PL'
 <key>CFBundleExecutable</key><string>MoleDesk</string>
 <key>CFBundleIdentifier</key><string>local.moledesk.desktop</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.0</string>
-<key>CFBundleIconFile</key><string>Desk</string>
+<key>CFBundleShortVersionString</key><string>1.0.1</string>
+<key>CFBundleVersion</key><string>2</string>
+<key>CFBundleIconFile</key><string>Desk.icns</string>
 </dict></plist>
 PL
 swiftc -parse-as-library Desk.swift -o "$d/MacOS/MoleDesk"
